@@ -12,6 +12,7 @@ from app.db.session import build_engine, get_db
 
 def test_auth_server_role_exposes_only_authorization_surface(monkeypatch, workspace_tmp_path) -> None:
     monkeypatch.setenv("MATRIX_SERVER_ROLE", "auth_server")
+    monkeypatch.setenv("MATRIX_PRODUCT_PROFILE", "full")
 
     import app.core.config as config_module
     import app.api.router as router_module
@@ -46,5 +47,6 @@ def test_auth_server_role_exposes_only_authorization_surface(monkeypatch, worksp
         Base.metadata.drop_all(engine)
         engine.dispose()
         monkeypatch.delenv("MATRIX_SERVER_ROLE", raising=False)
+        monkeypatch.delenv("MATRIX_PRODUCT_PROFILE", raising=False)
         config_module.get_settings.cache_clear()
         importlib.reload(router_module)

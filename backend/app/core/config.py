@@ -120,7 +120,12 @@ def resolve_node_binary() -> str:
 
 
 class Settings(BaseModel):
-    app_name: str = "梦未同城增长系统 API"
+    product_profile: str = Field(
+        default_factory=lambda: (_read_env_text("MATRIX_PRODUCT_PROFILE") or "safe_lead_tracker").lower()
+    )
+    app_name: str = Field(
+        default_factory=lambda: _read_env_text("MATRIX_APP_NAME") or "客户线索跟进工作台 API"
+    )
     app_version: str = "0.1.0"
     database_url: str = Field(
         default_factory=lambda: os.getenv(
@@ -215,6 +220,10 @@ class Settings(BaseModel):
     runtime_env_label: str = Field(default_factory=lambda: _read_env_text("MATRIX_ENV_LABEL") or "真实环境")
     build_profile: str = Field(default_factory=resolve_build_profile)
     runtime_dir: str = Field(default_factory=lambda: str(APP_RUNTIME_DIR))
+
+    @property
+    def is_safe_lead_tracker(self) -> bool:
+        return self.product_profile == "safe_lead_tracker"
 
 
 @lru_cache(maxsize=1)

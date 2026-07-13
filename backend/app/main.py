@@ -9,9 +9,6 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.db.init_db import init_db
 from app.runtime_lock import RuntimeFileLock
-from app.runtime_control import service_runtime
-from app.services.log_distributor import log_distributor
-from app.web_admin import router as web_admin_router
 
 
 settings = get_settings()
@@ -21,15 +18,25 @@ settings = get_settings()
 async def lifespan(_: FastAPI):
     runtime_lock = RuntimeFileLock(settings.runtime_lock_path)
     runtime_lock.acquire()
+    service_runtime = None
+    log_distributor = None
     try:
         init_db()
-        service_runtime.configure(settings=settings)
-        await service_runtime.apply_startup()
+        if not settings.is_safe_lead_tracker:
+            from app.runtime_control import service_runtime as full_service_runtime
+            from app.services.log_distributor import log_distributor as full_log_distributor
+
+            service_runtime = full_service_runtime
+            log_distributor = full_log_distributor
+            service_runtime.configure(settings=settings)
+            await service_runtime.apply_startup()
         yield
     finally:
         try:
-            await log_distributor.shutdown()
-            await service_runtime.shutdown()
+            if log_distributor is not None:
+                await log_distributor.shutdown()
+            if service_runtime is not None:
+                await service_runtime.shutdown()
         finally:
             runtime_lock.release()
 
@@ -55,7 +62,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(api_router, prefix="/api")
-if settings.admin_web_enabled:
+if settings.admin_web_enabled and not settings.is_safe_lead_tracker:
+    from app.web_admin import router as web_admin_router
+
     app.include_router(web_admin_router)
 
 

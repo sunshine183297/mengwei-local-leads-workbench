@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
 from app.admin_auth import require_admin_api
-from app.api.router import api_router
+from app.api.router import build_api_router
+from app.core.config import Settings
 from app.db.base import Base
 from app.db.session import build_engine, get_db
 
@@ -37,7 +38,7 @@ def client(workspace_tmp_path: Path) -> Generator[TestClient, None, None]:
     Base.metadata.create_all(engine)
 
     app = FastAPI()
-    app.include_router(api_router, prefix="/api")
+    app.include_router(build_api_router(Settings(product_profile="full")), prefix="/api")
 
     def override_get_db():
         db = TestingSessionLocal()

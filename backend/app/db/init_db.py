@@ -275,6 +275,9 @@ def _ensure_local_lead_columns(db_engine: Engine) -> None:
         "intent_score": "ALTER TABLE local_leads ADD COLUMN intent_score INTEGER NOT NULL DEFAULT 0",
         "intent_summary": "ALTER TABLE local_leads ADD COLUMN intent_summary VARCHAR(255)",
         "is_followed": "ALTER TABLE local_leads ADD COLUMN is_followed BOOLEAN NOT NULL DEFAULT 0",
+        "next_follow_up_at": "ALTER TABLE local_leads ADD COLUMN next_follow_up_at DATETIME",
+        "contact_details": "ALTER TABLE local_leads ADD COLUMN contact_details VARCHAR(255)",
+        "notes": "ALTER TABLE local_leads ADD COLUMN notes TEXT",
     }
 
     with db_engine.begin() as connection:

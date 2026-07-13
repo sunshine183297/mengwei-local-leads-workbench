@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from app.api.router import api_router
+from app.api.router import build_api_router
 from app.core.config import Settings
 from app.db.base import Base
 from app.db.session import build_engine, get_db
@@ -23,7 +23,7 @@ def _build_client_without_admin_override(database_path) -> TestClient:
     Base.metadata.create_all(engine)
 
     app = FastAPI()
-    app.include_router(api_router, prefix="/api")
+    app.include_router(build_api_router(Settings(product_profile="full")), prefix="/api")
 
     def override_get_db():
         db = testing_session()

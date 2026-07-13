@@ -685,5 +685,8 @@ class LocalLead(TimestampMixin, Base):
     is_followed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     owner_name: Mapped[str | None] = mapped_column(String(80))
     followed_up_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_follow_up_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    contact_details: Mapped[str | None] = mapped_column(String(255))
+    notes: Mapped[str | None] = mapped_column(Text)
 
     account: Mapped["SocialAccount | None"] = relationship(back_populates="local_leads")

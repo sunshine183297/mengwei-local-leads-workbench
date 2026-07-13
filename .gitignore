@@ -59,6 +59,7 @@ data/
 backend/data/
 dist-private/
 .runtime/
+.localappdata/
 .logs/
 logs/
 **/logs/

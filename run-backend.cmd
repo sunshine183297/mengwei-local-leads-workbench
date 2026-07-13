@@ -2,18 +2,17 @@
 setlocal
 
 set "ROOT=%~dp0"
-set "FORMAL_APP_DIR=%ROOT%dist-private\mengwei-v1-current"
-set "FORMAL_LAUNCHER=%FORMAL_APP_DIR%\Start-Mengwei.cmd"
-
-if not exist "%FORMAL_LAUNCHER%" (
-  echo [ERROR] Formal launcher not found:
-  echo         %FORMAL_LAUNCHER%
-  echo [ERROR] This workspace is now configured to keep only the formal development line.
+set "PYTHON=%ROOT%backend\.venv\Scripts\python.exe"
+if not exist "%PYTHON%" (
+  echo [ERROR] Backend environment not found. Run the setup steps in README.md first.
   pause
   exit /b 1
 )
 
-echo [INFO] Formal-only mode: launching %FORMAL_LAUNCHER%
-call "%FORMAL_LAUNCHER%"
+set "MATRIX_PRODUCT_PROFILE=safe_lead_tracker"
+set "SCHEDULER_AUTOSTART=false"
+set "MONITOR_AUTOSTART=false"
+cd /d "%ROOT%backend"
+"%PYTHON%" -m uvicorn app.main:app --host 127.0.0.1 --port 8020
 
 endlocal

@@ -4,10 +4,10 @@
       <div
         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-sm font-semibold text-white shadow-sm"
       >
-        梦
+        线
       </div>
       <div data-tauri-drag-region class="min-w-0">
-        <p class="truncate text-sm font-semibold text-gray-900">梦未同城增长工作台</p>
+        <p class="truncate text-sm font-semibold text-gray-900">客户线索跟进工作台</p>
         <p class="truncate text-xs text-gray-500">{{ subtitle }}</p>
       </div>
       <span
@@ -63,7 +63,7 @@ const appWindow = getCurrentWindow();
 const isMaximized = ref(false);
 let unlistenResize: (() => void | Promise<void>) | null = null;
 
-const subtitle = computed(() => String(route.meta.title || "RPA 内容分发与 SEO 优化工作台"));
+const subtitle = computed(() => String(route.meta.title || "本地客户资料整理工作台"));
 
 async function refreshWindowState(): Promise<void> {
   try {

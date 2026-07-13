@@ -1,49 +1,44 @@
-﻿# Mengwei Local Leads Workbench
+# 客户线索跟进工作台（安全精简版）
 
-梦未同城增长系统是一个半开发状态的本地桌面增长工作台原型，曾用于探索同城内容矩阵、自动剪辑、自动发布、爆款关键词、账号运营和 AI 脚本生成等方向。
+这是一个本地运行的客户线索整理工具，用于管理用户已经合法获得或自行整理的客户资料。当前安全版只提供手工新增、CSV/XLSX 导入、搜索筛选、跟进状态、负责人、下次跟进时间、统计和导出备份。
 
-这个仓库开源出来主要供大家 clone 下来研究代码结构、产品思路和自动化链路。它不是完整商业软件，也不是可直接投入生产的 SaaS。
+本项目不抓取客户，不登录闲鱼、淘宝、Upwork 等平台账号，不自动私信，不批量发布，不养号，也不提供绕过平台规则的功能。
 
-## 当前状态
+## 安全产品模式
 
-- 半开发软件：功能链路不完整，部分页面、接口、脚本仍处于实验或试跑阶段。
-- API 已过期：仓库内涉及的第三方平台 API、自动化入口、页面选择器、授权方式和账号状态判断都可能已经失效。
-- 不保证可运行：本地环境、浏览器 profile、FFmpeg、Playwright、LLM 配置、平台登录态等都会影响实际运行。
-- 不包含私有运行数据：公开仓库不应包含本地账号数据、浏览器缓存、数据库、日志、构建产物和私有发布包。
-- 仅供研究：请遵守目标平台规则、法律法规和账号安全要求，不要用于垃圾发布、违规骚扰、规避风控或未经授权的自动化操作。
+默认配置为：
 
-## 研究方向
+```text
+MATRIX_PRODUCT_PROFILE=safe_lead_tracker
+```
 
-这个项目里可以看到一些早期设计和实现尝试：
+后端采用路由白名单，只开放：
 
-- 抖音/视频号等内容平台的发布工作流原型
-- 自动剪辑、视频变体、素材处理和 FFmpeg/HyperFrames 链路
-- 爆款关键词、同城关键词、POI 和 GEO 内容策略
-- AI 生成短视频脚本、标题、话题和本地商家内容素材
-- 账号矩阵、账号授权、账号状态检查和养号思路原型
-- 任务调度、发布任务、线索监控和复盘沉淀
-- Tauri 桌面壳 + Vue 前端 + FastAPI 后端的本地工作台结构
+- `/api/v1/health`
+- `/api/v1/public/*`
+- `/api/v1/local-leads/*`
 
-## 技术栈
+历史原型中的账号、抓取、发布、养号、调度、裂变和平台自动化路由不会在安全产品模式中注册；调度器和监控器也不会自动启动。
 
-- Backend: FastAPI, SQLAlchemy, SQLite
-- Frontend: Vue 3, Vite, Element Plus, Tailwind CSS
-- Desktop shell: Tauri 2
-- Automation: Playwright browser profiles
-- AI: OpenAI-compatible LLM API
-- Video processing: FFmpeg / HyperFrames
+## 当前功能
 
-## 目录结构
+- 手工新增、编辑和删除客户线索
+- 记录客户来源、联系方式、负责人和备注
+- 记录新线索、已联系、跟进中、已成交、已放弃
+- 安排下次跟进时间并统计逾期项目
+- 导入 UTF-8/GB18030 CSV 或 XLSX
+- 导出 CSV/XLSX 独立备份
+- 按客户名称、联系方式、沟通记录或备注搜索
 
-- `backend/`: Python 后端、API、服务层、数据库模型、测试和脚本
-- `frontend/`: Vue 3 前端工作台
-- `src-tauri/`: Tauri 桌面端壳
-- `renderers/`: 视频渲染/处理相关实验模块
-- `scripts/`: 打包、检查和辅助脚本
-- `docs/`: 设计文档、运行手册和历史计划
-- `third_party/`: 第三方或参考模块，使用前请自行核对许可证
+导入表头：
 
-## 本地启动
+```text
+客户名称,联系方式,来源,跟进状态,负责人,下次跟进时间,最近沟通,备注
+```
+
+其中“客户名称”为必填。
+
+## 本地开发
 
 后端：
 
@@ -52,6 +47,7 @@ cd backend
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .[dev]
+$env:MATRIX_PRODUCT_PROFILE="safe_lead_tracker"
 uvicorn app.main:app --reload
 ```
 
@@ -63,37 +59,32 @@ npm install
 npm run dev
 ```
 
-Tauri 开发模式：
+测试与构建：
 
 ```powershell
-.\run-tauri-dev.cmd
+cd backend
+pytest
+
+cd ..\frontend
+npm run build
 ```
 
-## 公开仓库说明
+## 开源来源与增值内容
 
-为了避免泄露账号和本地环境信息，以下内容默认不会上传：
+本仓库 Fork 自 [`22kk12/mengwei-local-leads-workbench`](https://github.com/22kk12/mengwei-local-leads-workbench)，原项目和本 Fork 均保留 MIT License，详见 [LICENSE](LICENSE)。
 
-- `data/`
-- `dist-private/`
-- `.runtime/`
-- `.logs/`
-- `backend/.env`
-- `frontend/.env.local`
-- `backend/build/`
-- `backend/dist*/`
-- `frontend/dist/`
-- `node_modules/`
-- `.venv/`
-- `src-tauri/target/`
-- 本地数据库、日志、浏览器 profile、构建 exe/pkg/pyz 文件
+原仓库是 Tauri 2 + Vue 3 + FastAPI + SQLite 的半开发工作台原型，并明确不保证可直接投入生产。本分支的增值内容是安全产品模式、路由收敛、线索字段和导入导出、中文界面、测试与交付说明；不声称拥有原项目版权。
 
-## 免责声明
+仓库仍保留部分历史研究代码以方便对照上游，但默认安全产品模式不会向用户暴露或启动这些模块。发布商品或提供安装服务时，应如实说明开源来源、许可证和实际服务内容。
 
-本项目代码按现状公开，没有可用性、稳定性、合规性或平台兼容性保证。仓库中的自动化发布、自动剪辑、爆款关键词、养号、账号矩阵、GEO/POI 等模块均为历史实验和研究素材。
+## 数据与合规边界
 
-使用者需要自行评估第三方平台规则、接口状态、账号风险、数据安全和法律合规责任。不要把本仓库当作绕过平台限制或违规营销骚扰工具。
+- 只录入、导入和处理你有权保存的客户资料。
+- 真实数据导入前应删除不需要的敏感字段。
+- 建议每周导出 XLSX 备份，并自行保护备份文件。
+- 不承诺获客数量、成交、盈利、平台过审或永久稳定。
+- 不将本工具用于垃圾营销、违规骚扰或未经授权的数据处理。
 
 ## License
 
 MIT License. See [LICENSE](LICENSE).
-
